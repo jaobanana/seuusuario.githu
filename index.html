@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beacon - Sala do Futuro</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f7f7f7;
+    }
+    h1 {
+        text-align: center;
+        color: #333;
+    }
+    .produto {
+        background: #fff;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.2s;
+    }
+    .produto:active {
+        transform: scale(0.96);
+    }
+    button {
+        padding: 10px 15px;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    button:active {
+        transform: scale(0.93);
+    }
+    #carrinho {
+        background: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    #pixModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 400px;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+<h1>Sala do Futuro - Compras</h1>
+
+<div class="produto">
+    <span>Tarefas (R$ 2,00)</span>
+    <button onclick="adicionar('Tarefas', 2)">Adicionar</button>
+</div>
+<div class="produto">
+    <span>Matific (R$ 2,50)</span>
+    <button onclick="adicionar('Matific', 2.5)">Adicionar</button>
+</div>
+<div class="produto">
+    <span>Redação (R$ 0,50)</span>
+    <button onclick="adicionar('Redação', 0.5)">Adicionar</button>
+</div>
+<div class="produto">
+    <span>Outras plataformas</span>
+    <button onclick="adicionar('Outras Plataformas', 0)">Adicionar</button>
+</div>
+
+<div id="carrinho">
+    <h2>Carrinho</h2>
+    <ul id="listaCarrinho"></ul>
+    <p><strong>Total: R$ <span id="total">0.00</span></strong></p>
+    <button onclick="finalizarPedido()">Finalizar Pedido</button>
+</div>
+
+<div id="pixModal">
+    <div class="modal-content">
+        <h2>Pagamento via PIX</h2>
+        <p><strong>Chave PIX:</strong></p>
+        <p id="chavePix">18988225048</p>
+        <button onclick="copiarPix()">Copiar PIX</button>
+        <div id="qrPix"></div>
+        <div id="metodosPagamento"></div>
+        <br>
+        <button onclick="fecharModal()">Fechar</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+let carrinho = [];
+
+function adicionar(nome, preco) {
+    carrinho.push({ nome, preco });
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    const lista = document.getElementById('listaCarrinho');
+    const total = document.getElementById('total');
+
+    lista.innerHTML = '';
+
+    let soma = 0;
+    carrinho.forEach(item => {
+        soma += item.preco;
+        const li = document.createElement('li');
+        li.textContent = `${item.nome} - R$ ${item.preco.toFixed(2)}`;
+        lista.appendChild(li);
+    });
+
+    total.textContent = soma.toFixed(2);
+}
+
+function finalizarPedido() {
+    const modal = document.getElementById('pixModal');
+    modal.style.display = 'flex';
+
+    const qrContainer = document.getElementById('qrPix');
+    qrContainer.innerHTML = '';
+    new QRCode(qrContainer, {
+        text: 'pix:18988225048',
+        width: 180,
+        height: 180
+    });
+
+    const metodos = document.getElementById('metodosPagamento');
+    metodos.innerHTML = `
+        <h3>Métodos de Pagamento</h3>
+        <ul>
+            <li>PIX Copia e Cola</li>
+            <li>PIX QR Code</li>
+        </ul>
+    `;
+}
+
+function fecharModal() {
+    document.getElementById('pixModal').style.display = 'none';
+}
+
+function copiarPix() {
+    const chave = '18988225048';
+    navigator.clipboard.writeText(chave).catch(() => {
+        alert('Copie manualmente: ' + chave);
+    });
+}
+</script>
+</body>
+</html>
